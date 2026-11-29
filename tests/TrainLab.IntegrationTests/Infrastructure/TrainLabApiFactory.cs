@@ -21,7 +21,7 @@ public sealed class TrainLabApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("Storage:RootPath",
             Path.Combine(Path.GetTempPath(), "trainlab-it", Guid.NewGuid().ToString("N")));
     }
-    
+
     public async Task InitializeAsync()
     {
         await _database.StartAsync();
@@ -43,5 +43,5 @@ public sealed class TrainLabApiFactory : WebApplicationFactory<Program>, IAsyncL
 
         return client;
     }
-    
+
 }
