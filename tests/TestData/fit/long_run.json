@@ -1,0 +1,10 @@
+{
+  "description": "Long run with GPS and wrist HR",
+  "sport": "Running",
+  "sessionCount": 1,
+  "totalTimerTimeSeconds": 3938,
+  "totalDistanceMeters": 12037,
+  "avgHeartRate": 162,
+  "recordCount": 3941,
+  "hasGps": true
+}

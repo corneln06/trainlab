@@ -1,0 +1,10 @@
+{
+  "description": "Indoor swimming with wrist HR",
+  "sport": "Swimming",
+  "sessionCount": 1,
+  "totalTimerTimeSeconds": 1327,
+  "totalDistanceMeters": 1050,
+  "avgHeartRate": 143,
+  "recordCount": 1346,
+  "hasGps": true
+}

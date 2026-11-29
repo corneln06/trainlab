@@ -1,0 +1,4 @@
+{
+  "description": "A text file renamed to .fit",
+  "expectedResult": "NotFitFile"
+}

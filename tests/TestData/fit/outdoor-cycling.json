@@ -1,0 +1,10 @@
+{
+  "description": "Cycling session with GPS and wrist HR",
+  "sport": "Cycling",
+  "sessionCount": 1,
+  "totalTimerTimeSeconds": 6253,
+  "totalDistanceMeters": 39977,
+  "avgHeartRate": 167,
+  "recordCount": 2302,
+  "hasGps": true
+}
