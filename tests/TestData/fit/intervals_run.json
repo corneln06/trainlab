@@ -1,0 +1,10 @@
+{
+  "description": "Intervals run with GPS and wrist HR",
+  "sport": "Running",
+  "sessionCount": 1,
+  "totalTimerTimeSeconds": 3456,
+  "totalDistanceMeters": 11553,
+  "avgHeartRate": 165,
+  "recordCount": 3468,
+  "hasGps": true
+}

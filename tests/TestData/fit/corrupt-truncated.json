@@ -1,0 +1,4 @@
+{
+  "description": "Real FIT file cut off halfway, broken download",
+  "expectedResult": "Corrupt"
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Outdoor run with GPS and wrist HR and a pause",
+  "sport": "Running",
+  "sessionCount": 1,
+  "totalTimerTimeSeconds": 3179,
+  "totalDistanceMeters": 10029,
+  "avgHeartRate": 169,
+  "recordCount": 3180,
+  "hasGps": true
+}

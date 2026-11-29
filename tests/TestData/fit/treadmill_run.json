@@ -1,0 +1,10 @@
+{
+  "description": "Indoor run with wrist HR and without GPS",
+  "sport": "Running",
+  "sessionCount": 1,
+  "totalTimerTimeSeconds": 1327,
+  "totalDistanceMeters": 1050,
+  "avgHeartRate": 142,
+  "recordCount": 1346,
+  "hasGps": true
+}
