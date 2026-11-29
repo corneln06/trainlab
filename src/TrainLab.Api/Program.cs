@@ -13,6 +13,7 @@ using TrainLab.Api.Errors;
 using TrainLab.Api.Persistence;
 using TrainLab.Infrastructure;
 using TrainLab.Infrastructure.Persistence;
+using TrainLab.Infrastructure.Storage;
 using TrainLab.Modules.Activities.Persistence;
 using TrainLab.Modules.Analytics.Persistence;
 using TrainLab.Modules.Import;
@@ -80,6 +81,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IEventPublisher, InProcessEventPublisher>();
 builder.Services.AddScoped<ZoneSetLookup>();
+builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
 
 var app = builder.Build();
 

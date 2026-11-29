@@ -17,9 +17,11 @@ public sealed class TrainLabApiFactory : WebApplicationFactory<Program>, IAsyncL
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Default",
-            _database.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:Default", _database.GetConnectionString());
+        builder.UseSetting("Storage:RootPath",
+            Path.Combine(Path.GetTempPath(), "trainlab-it", Guid.NewGuid().ToString("N")));
     }
+    
     public async Task InitializeAsync()
     {
         await _database.StartAsync();
@@ -41,4 +43,5 @@ public sealed class TrainLabApiFactory : WebApplicationFactory<Program>, IAsyncL
 
         return client;
     }
+    
 }
