@@ -27,5 +27,7 @@
     <ProjectReference Include="..\..\src\TrainLab.Modules.Profile\TrainLab.Modules.Profile.csproj" />
     <ProjectReference Include="..\..\src\TrainLab.SharedKernel\TrainLab.SharedKernel.csproj" />
   </ItemGroup>
-
+  <ItemGroup>
+    <None Include="../TestData/**" LinkBase="TestData" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
