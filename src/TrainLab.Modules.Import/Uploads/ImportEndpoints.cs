@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
+
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+
 using TrainLab.Infrastructure.Storage;
 using TrainLab.Modules.Import.Persistence;
 using TrainLab.SharedKernel.Users;
@@ -17,7 +19,7 @@ namespace TrainLab.Modules.Import.Uploads;
 public static class ImportEndpoints
 {
     private const int MaxFileNameLength = 255;
-    private const long MultipartOverheadBytes = 1024 * 1024; 
+    private const long MultipartOverheadBytes = 1024 * 1024;
 
     public static IEndpointRouteBuilder MapImportEndpoints(this IEndpointRouteBuilder api)
     {
@@ -26,7 +28,7 @@ public static class ImportEndpoints
             (long)limits.MaxFileSizeBytes * limits.MaxFilesPerRequest + MultipartOverheadBytes;
 
         api.MapPost("/imports", UploadAsync)
-        
+
             .DisableAntiforgery()
             .WithFormOptions(multipartBodyLengthLimit: maxRequestBytes)
             .WithMetadata(new RequestSizeLimitAttribute(maxRequestBytes));
@@ -62,7 +64,7 @@ public static class ImportEndpoints
             var fileName = Path.GetFileName(file.FileName);
             if (fileName.Length > MaxFileNameLength)
                 fileName = fileName[..MaxFileNameLength];
-            
+
             if (file.Length == 0)
             {
                 results.Add(Rejected(fileName, "The file is empty."));
@@ -77,7 +79,7 @@ public static class ImportEndpoints
             }
 
             await using var stream = file.OpenReadStream();
-            
+
             if (!await FitFileSignature.IsFitAsync(stream, ct))
             {
                 results.Add(Rejected(fileName, "Not a FIT file."));

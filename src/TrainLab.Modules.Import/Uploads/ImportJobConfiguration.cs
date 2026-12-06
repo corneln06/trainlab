@@ -9,7 +9,7 @@ public class ImportJobConfiguration : IEntityTypeConfiguration<ImportJob>
     {
         builder.ToTable("import_jobs");
         builder.HasKey(p => p.Id);
-        
+
         builder.HasOne<RawFile>().WithMany().HasForeignKey(z => z.RawFileId).OnDelete(DeleteBehavior.Cascade);
         builder.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
 

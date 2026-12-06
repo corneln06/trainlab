@@ -7,12 +7,12 @@ public class FitFileSignature
         CancellationToken ct = default)
     {
         byte[] buffer = new byte[MinHeaderSize];
-       var read= await stream.ReadAtLeastAsync(buffer, 12, throwOnEndOfStream: false,
-            ct);
-       if (read < MinHeaderSize)
-       {
-           return false;
-       }
+        var read = await stream.ReadAtLeastAsync(buffer, 12, throwOnEndOfStream: false,
+             ct);
+        if (read < MinHeaderSize)
+        {
+            return false;
+        }
         if (buffer[0] is not (12 or 14))
         {
             return false;

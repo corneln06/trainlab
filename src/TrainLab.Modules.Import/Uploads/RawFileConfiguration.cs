@@ -13,7 +13,7 @@ public class RawFileConfiguration : IEntityTypeConfiguration<RawFile>
         builder.Property(p => p.OriginalFileName).HasMaxLength(255);
         builder.Property(p => p.Sha256).HasMaxLength(64);
         builder.Property(p => p.StorageKey).HasMaxLength(64);
-        
-        builder.HasIndex(p => new {p.UserId, p.Sha256}).IsUnique().HasDatabaseName("ux_raw_files_user_id_sha256");
+
+        builder.HasIndex(p => new { p.UserId, p.Sha256 }).IsUnique().HasDatabaseName("ux_raw_files_user_id_sha256");
     }
 }

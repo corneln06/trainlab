@@ -9,5 +9,5 @@ public class RawFile
     public required string OriginalFileName { get; set; }
     public long SizeBytes { get; set; }
     public DateTimeOffset UploadAt { get; set; }
-    
+
 }
