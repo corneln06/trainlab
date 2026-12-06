@@ -27,8 +27,4 @@
     <ProjectReference Include="..\..\src\TrainLab.Api\TrainLab.Api.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Import\" />
-  </ItemGroup>
-
 </Project>
