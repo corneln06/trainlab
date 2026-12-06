@@ -12,7 +12,7 @@ using TrainLab.Modules.Import.Persistence;
 namespace TrainLab.Modules.Import.Persistence.Migrations
 {
     [DbContext(typeof(ImportDbContext))]
-    [Migration("20261202112524_AddRawFilesAndImportJobs")]
+    [Migration("20261206121344_AddRawFilesAndImportJobs")]
     partial class AddRawFilesAndImportJobs
     {
         /// <inheritdoc />
@@ -134,7 +134,7 @@ namespace TrainLab.Modules.Import.Persistence.Migrations
                         .HasForeignKey("RawFileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_import_jobs_raw_file_raw_file_id");
+                        .HasConstraintName("fk_import_jobs_raw_files_raw_file_id");
                 });
 #pragma warning restore 612, 618
         }

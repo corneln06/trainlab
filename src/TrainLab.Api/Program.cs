@@ -18,6 +18,7 @@ using TrainLab.Modules.Activities.Persistence;
 using TrainLab.Modules.Analytics.Persistence;
 using TrainLab.Modules.Import;
 using TrainLab.Modules.Import.Persistence;
+using TrainLab.Modules.Import.Uploads;
 using TrainLab.Modules.Maps.Persistence;
 using TrainLab.Modules.Profile.Athletes;
 using TrainLab.Modules.Profile.Persistence;
@@ -118,6 +119,7 @@ api.MapGet("/me", (ClaimsPrincipal user) => TypedResults.Ok(new
 }));
 api.MapProfileEndpoints();
 api.MapZoneEndpoints();
+api.MapImportEndpoints();
 app.Map("/api/{**rest}", () => TypedResults.NotFound());
 
 app.MapFallbackToFile("index.html");

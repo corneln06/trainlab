@@ -51,7 +51,7 @@ namespace TrainLab.Modules.Import.Persistence.Migrations
                 {
                     table.PrimaryKey("pk_import_jobs", x => x.id);
                     table.ForeignKey(
-                        name: "fk_import_jobs_raw_file_raw_file_id",
+                        name: "fk_import_jobs_raw_files_raw_file_id",
                         column: x => x.raw_file_id,
                         principalSchema: "import",
                         principalTable: "raw_files",

@@ -131,7 +131,7 @@ namespace TrainLab.Modules.Import.Persistence.Migrations
                         .HasForeignKey("RawFileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_import_jobs_raw_file_raw_file_id");
+                        .HasConstraintName("fk_import_jobs_raw_files_raw_file_id");
                 });
 #pragma warning restore 612, 618
         }
