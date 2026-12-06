@@ -6,7 +6,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Garmin.FIT.Sdk" Version="21.217.0" />
+    <PackageReference Include="Garmin.FIT.Sdk" Version="21.223.0" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

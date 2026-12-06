@@ -17,7 +17,9 @@ using TrainLab.Infrastructure.Storage;
 using TrainLab.Modules.Activities.Persistence;
 using TrainLab.Modules.Analytics.Persistence;
 using TrainLab.Modules.Import;
+using TrainLab.Modules.Import.Parsing;
 using TrainLab.Modules.Import.Persistence;
+using TrainLab.Modules.Import.Processing;
 using TrainLab.Modules.Import.Uploads;
 using TrainLab.Modules.Maps.Persistence;
 using TrainLab.Modules.Profile.Athletes;
@@ -83,6 +85,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IEventPublisher, InProcessEventPublisher>();
 builder.Services.AddScoped<ZoneSetLookup>();
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
+builder.Services.AddSingleton<IFitParser, FitParser>();
+builder.Services.AddHostedService<ImportWorker>();
 
 var app = builder.Build();
 

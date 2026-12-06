@@ -33,6 +33,8 @@ public static class ImportEndpoints
             .WithFormOptions(multipartBodyLengthLimit: maxRequestBytes)
             .WithMetadata(new RequestSizeLimitAttribute(maxRequestBytes));
 
+        api.MapGet("/imports", ListJobsAsync);
+        api.MapGet("/imports/{id:guid}", GetJobAsync);
         return api;
     }
 
@@ -136,4 +138,37 @@ public static class ImportEndpoints
 
     private static ImportFileResult Rejected(string fileName, string reason) =>
         new(fileName, ImportFileOutcome.Rejected, null, reason);
+    private const int RecentJobsLimit = 50;
+
+    private static async Task<Ok<List<ImportJobDto>>> ListJobsAsync(
+        ClaimsPrincipal user, ImportDbContext db, CancellationToken ct)
+    {
+        var userId = user.GetUserId();
+
+        var jobs = await (
+                from j in db.ImportJobs
+                join f in db.RawFiles on j.RawFileId equals f.Id
+                where j.UserId == userId
+                orderby j.CreatedAt descending
+                select new ImportJobDto(j.Id, f.OriginalFileName, j.Status, j.Error, j.CreatedAt, j.FinishedAt))
+            .Take(RecentJobsLimit)
+            .ToListAsync(ct);
+
+        return TypedResults.Ok(jobs);
+    }
+
+    private static async Task<Results<Ok<ImportJobDto>, NotFound>> GetJobAsync(
+        Guid id, ClaimsPrincipal user, ImportDbContext db, CancellationToken ct)
+    {
+        var userId = user.GetUserId();
+
+        var job = await (
+                from j in db.ImportJobs
+                join f in db.RawFiles on j.RawFileId equals f.Id
+                where j.Id == id && j.UserId == userId
+                select new ImportJobDto(j.Id, f.OriginalFileName, j.Status, j.Error, j.CreatedAt, j.FinishedAt))
+            .SingleOrDefaultAsync(ct);
+
+        return job is null ? TypedResults.NotFound() : TypedResults.Ok(job);
+    }
 }
