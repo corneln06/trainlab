@@ -1,5 +1,7 @@
 using Dynastream.Fit;
 
+using TrainLab.SharedKernel.Contracts.Imports;
+
 using FitDateTime = Dynastream.Fit.DateTime;
 
 namespace TrainLab.Modules.Import.Parsing;
