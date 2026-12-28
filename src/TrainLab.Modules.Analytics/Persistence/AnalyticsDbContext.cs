@@ -1,19 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 
+using TrainLab.Modules.Analytics.Loads;
+
 namespace TrainLab.Modules.Analytics.Persistence;
 
 public class AnalyticsDbContext(DbContextOptions<AnalyticsDbContext> options) : DbContext(options)
 {
     public const string Schema = "analytics";
 
-    protected override void OnModelCreating(
-        ModelBuilder optionsBuilder)
+    public DbSet<ActivityLoad> ActivityLoads => Set<ActivityLoad>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(optionsBuilder);
+        base.OnModelCreating(modelBuilder);
 
-        optionsBuilder.HasDefaultSchema(Schema);
-        optionsBuilder.ApplyConfigurationsFromAssembly(
-            typeof(AnalyticsDbContext).Assembly);
+        modelBuilder.HasDefaultSchema(Schema);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AnalyticsDbContext).Assembly);
     }
-
 }
