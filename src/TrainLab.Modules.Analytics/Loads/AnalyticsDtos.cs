@@ -24,3 +24,6 @@ public record PmcDayDto(DateOnly Date, double Load, double Ctl, double Atl, doub
 }
 
 public record WeekDto(DateOnly WeekStart, double Load, double MovingSeconds, int Activities);
+
+/// <summary>Pending = queued and not yet picked up by the worker.</summary>
+public record RecalculationStatusDto(bool Pending);

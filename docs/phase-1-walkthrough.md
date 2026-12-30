@@ -146,12 +146,30 @@ TSB_t = CTL_{t−1} − ATL_{t−1}                    form (yesterday's values)
 - `GET /api/analytics/activities/{id}`, `GET /api/analytics/pmc?days`,
   `GET /api/analytics/weekly?weeks` (Monday-based weeks).
 
+### Day boundaries and recalculation (follow-up, written by the assistant)
+- **Local days.** `LocalDates.ToLocalDate` converts the start time into the
+  athlete's time zone from the profile (IANA id such as `Europe/Copenhagen`,
+  UTC if the id is unknown). A run at 00:30 Copenhagen time counts for that day,
+  not the UTC day before. "Today" in the PMC and weekly endpoints uses it too.
+- **Recalculation.** `ActivityLoadCalculator` holds the maths that used to sit in
+  `ActivityStoredHandler`; the handler now just calls it. Saving the profile or a
+  zone set publishes `AthleteMetricsChanged`. `AthleteMetricsChangedHandler`
+  puts the user on `RecalculationQueue` (a `Channel<Guid>` that ignores a user
+  who is already waiting), and `LoadRecalculationWorker`, a `BackgroundService`,
+  replays the user's activities through `IActivityHistory` (implemented by the
+  Activities module, so Analytics never reads Activities' tables) and recalculates
+  each one in its own DI scope. `POST /api/analytics/recalculate` queues it by
+  hand; the Analytics page has a button for it.
+- Why a queue and not "recalculate inside the request"? Years of history means
+  thousands of activities; the PUT for the profile should answer immediately.
+- If the import and the worker insert the same new row at once, the unique key
+  makes one fail; the calculator clears its change tracker and retries as an update.
+
 ### Known limitations (good interview material)
-- Days are UTC dates. An evening run in UTC+2 just after midnight lands on the
-  next day. Fix: use the profile's time zone when computing `Date`.
-- Loads are calculated at import time. Adding or changing zones later doesn't
-  recalculate old activities yet. Fix: a "recalculate" endpoint that re-sends
-  `ActivityStored` for the user's activities.
+- The queue lives in memory. A restart forgets queued users (they can press
+  "Recalculate"). A durable version would be an outbox table.
+- Recalculation runs for all of a user's activities, even if only the cycling
+  zones changed. Filtering by sport and effective date would be cheaper.
 
 ---
 
@@ -227,6 +245,28 @@ per user). Shared helpers: `Infrastructure/ImportTestHelpers.cs`.
 - *Why compute the PMC on request instead of storing it?* It's cheap (one row
   per day) and always consistent with the stored loads; storing it would need
   invalidation whenever a past activity is added.
-- *What would you improve?* Time zones for day boundaries, recalculation after
-  zone changes, female TRIMP coefficients, bulk COPY for samples, background
-  recalculation, a real heatmap layer (WebGL) for very large histories.
+- *What would you improve?* A durable recalculation queue, female TRIMP coefficients, bulk COPY for samples, a real heatmap layer (WebGL) for very large histories.
+
+---
+
+## Bulk import tool (follow-up, written by the assistant)
+
+`src/TrainLab.Tools.BulkImport` is a small console app that uploads a whole
+Garmin export folder through the public API, so every file goes through the same
+checks as the browser upload (size, duplicate hash, background parsing).
+
+- `FileBatcher` finds `*.fit` files recursively (oldest first), skips empty files
+  and files over 20 MB, and splits them into batches of at most 20 files / 100 MB.
+- It logs in with `POST /api/auth/login?useCookies=true`; the `HttpClient`'s
+  `CookieContainer` keeps the auth cookie for the uploads.
+- Credentials come from `TRAINLAB_EMAIL` / `TRAINLAB_PASSWORD` (never arguments,
+  so they stay out of shell history); `TRAINLAB_URL` defaults to
+  `http://localhost:5222`.
+- It deliberately has no project references: it is a client of the API, and the
+  two records it needs are declared locally.
+
+```bash
+export TRAINLAB_EMAIL=you@example.com
+read -s TRAINLAB_PASSWORD && export TRAINLAB_PASSWORD
+dotnet run --project src/TrainLab.Tools.BulkImport -- ~/Downloads/garmin-export
+```

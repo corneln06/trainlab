@@ -77,10 +77,13 @@ public class AnalyticsTests
         var pmc = await client.GetFromJsonAsync<List<PmcDayDto>>("/api/analytics/pmc?days=730", Json);
 
         pmc.ShouldNotBeNull();
-        var day = pmc.Single(d => d.Date == DateOnly.FromDateTime(activity.StartedAt.UtcDateTime));
+        var localDay = LocalDates.ToLocalDate(activity.StartedAt, "Europe/Copenhagen");
+        var day = pmc.Single(d => d.Date == localDay);
         day.Load.ShouldBeGreaterThan(0);
         day.Ctl.ShouldBeGreaterThan(0);
-        pmc[^1].Date.ShouldBe(DateOnly.FromDateTime(DateTime.UtcNow));
+        // "Today" is in the athlete's time zone, so it may be a day off from UTC.
+        var utcToday = DateOnly.FromDateTime(DateTime.UtcNow);
+        pmc[^1].Date.ShouldBeInRange(utcToday.AddDays(-1), utcToday.AddDays(1));
     }
 
     [Fact]
@@ -103,5 +106,39 @@ public class AnalyticsTests
         var id = await OnlyActivityIdAsync(alice);
 
         (await bob.GetAsync($"/api/analytics/activities/{id}")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Adding_zones_later_recalculates_earlier_imports()
+    {
+        var client = await _factory.CreateLoggedInClientAsync();
+        await ImportAsync(client, "treadmill_run.fit");
+        var id = await OnlyActivityIdAsync(client);
+
+        (await client.GetFromJsonAsync<ActivityLoadDto>($"/api/analytics/activities/{id}", Json))!
+            .Load.ShouldBeNull();
+
+        await SetUpAthleteAsync(client); // publishes AthleteMetricsChanged -> background recalculation
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        ActivityLoadDto? load;
+        do
+        {
+            await Task.Delay(200);
+            load = await client.GetFromJsonAsync<ActivityLoadDto>($"/api/analytics/activities/{id}", Json);
+        } while (load!.Load is null && watch.Elapsed < TimeSpan.FromSeconds(20));
+
+        load.Load.ShouldNotBeNull();
+        load.TimeInZones.Count.ShouldBe(7);
+    }
+
+    [Fact]
+    public async Task Recalculate_can_be_requested_manually()
+    {
+        var client = await _factory.CreateLoggedInClientAsync();
+
+        var response = await client.PostAsync("/api/analytics/recalculate", null);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
     }
 }

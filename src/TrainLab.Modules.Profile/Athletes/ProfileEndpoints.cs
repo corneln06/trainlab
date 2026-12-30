@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 
 using TrainLab.Modules.Profile.Persistence;
+using TrainLab.SharedKernel.Contracts.Athletes;
+using TrainLab.SharedKernel.Events;
 using TrainLab.SharedKernel.Users;
 
 namespace TrainLab.Modules.Profile.Athletes;
@@ -37,7 +39,7 @@ public static class ProfileEndpoints
 
     private static async
         Task<Results<Ok<AthleteProfileResponse>, ValidationProblem>>
-        UpdateProfile(UpdateAthleteProfileRequest request, ProfileDbContext db, ClaimsPrincipal user, CancellationToken ct, IValidator<UpdateAthleteProfileRequest> requestValidator)
+        UpdateProfile(UpdateAthleteProfileRequest request, ProfileDbContext db, ClaimsPrincipal user, CancellationToken ct, IValidator<UpdateAthleteProfileRequest> requestValidator, IEventPublisher events)
     {
         var validation = await requestValidator.ValidateAsync(request, ct);
         if (!validation.IsValid)
@@ -60,6 +62,9 @@ public static class ProfileEndpoints
         profile.TimeZone = request.TimeZone;
 
         await db.SaveChangesAsync(ct);
+
+        // Resting/max HR and time zone feed into training load: let Analytics recalculate.
+        await events.PublishAsync(new AthleteMetricsChanged(userId), ct);
 
         return TypedResults.Ok(AthleteProfileResponse.From(profile));
     }

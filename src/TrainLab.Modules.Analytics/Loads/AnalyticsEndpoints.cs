@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 
 using TrainLab.Modules.Analytics.Calculations;
 using TrainLab.Modules.Analytics.Persistence;
+using TrainLab.Modules.Analytics.Recalculation;
+using TrainLab.SharedKernel.Contracts.Athletes;
 using TrainLab.SharedKernel.Users;
 
 namespace TrainLab.Modules.Analytics.Loads;
@@ -24,6 +26,8 @@ public static class AnalyticsEndpoints
         group.MapGet("/activities/{activityId:guid}", GetActivityLoadAsync);
         group.MapGet("/pmc", GetPmcAsync);
         group.MapGet("/weekly", GetWeeklyAsync);
+        group.MapPost("/recalculate", Recalculate);
+        group.MapGet("/recalculate", GetRecalculationStatus);
 
         return api;
     }
@@ -39,11 +43,12 @@ public static class AnalyticsEndpoints
     }
 
     private static async Task<Ok<List<PmcDayDto>>> GetPmcAsync(
-        ClaimsPrincipal user, AnalyticsDbContext db, TimeProvider clock, CancellationToken ct, int days = 90)
+        ClaimsPrincipal user, AnalyticsDbContext db, IAthleteMetricsProvider athletes, TimeProvider clock,
+        CancellationToken ct, int days = 90)
     {
         days = Math.Clamp(days, 1, MaxDays);
         var userId = user.GetUserId();
-        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var today = LocalDates.ToLocalDate(clock.GetUtcNow(), await athletes.GetTimeZoneAsync(userId, ct));
 
         // All history is needed: CTL is a 42-day average that builds up from the first activity.
         var daily = await db.ActivityLoads.AsNoTracking()
@@ -57,11 +62,13 @@ public static class AnalyticsEndpoints
     }
 
     private static async Task<Ok<List<WeekDto>>> GetWeeklyAsync(
-        ClaimsPrincipal user, AnalyticsDbContext db, TimeProvider clock, CancellationToken ct, int weeks = 12)
+        ClaimsPrincipal user, AnalyticsDbContext db, IAthleteMetricsProvider athletes, TimeProvider clock,
+        CancellationToken ct, int weeks = 12)
     {
         weeks = Math.Clamp(weeks, 1, MaxWeeks);
         var userId = user.GetUserId();
-        var thisWeek = WeekStart(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
+        var today = LocalDates.ToLocalDate(clock.GetUtcNow(), await athletes.GetTimeZoneAsync(userId, ct));
+        var thisWeek = WeekStart(today);
         var firstWeek = thisWeek.AddDays(-7 * (weeks - 1));
 
         var rows = await db.ActivityLoads.AsNoTracking()
@@ -81,6 +88,17 @@ public static class AnalyticsEndpoints
 
         return TypedResults.Ok(result);
     }
+
+    /// <summary>Queues a recalculation of all the user's activities (e.g. after importing before setting zones).</summary>
+    private static Accepted<RecalculationStatusDto> Recalculate(ClaimsPrincipal user, RecalculationQueue queue)
+    {
+        var userId = user.GetUserId();
+        queue.Enqueue(userId);
+        return TypedResults.Accepted("/api/analytics/recalculate", new RecalculationStatusDto(true));
+    }
+
+    private static Ok<RecalculationStatusDto> GetRecalculationStatus(ClaimsPrincipal user, RecalculationQueue queue) =>
+        TypedResults.Ok(new RecalculationStatusDto(queue.IsPending(user.GetUserId())));
 
     /// <summary>Monday of the date's week.</summary>
     public static DateOnly WeekStart(DateOnly date) =>

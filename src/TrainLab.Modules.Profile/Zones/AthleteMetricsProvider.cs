@@ -31,4 +31,15 @@ public sealed class AthleteMetricsProvider(ProfileDbContext db, ZoneSetLookup zo
 
         return new AthleteMetrics(profile?.RestingHr, profile?.MaxHr, lthr, bounds);
     }
+
+    public async Task<string> GetTimeZoneAsync(Guid userId, CancellationToken ct)
+    {
+        var timeZone = await db.AthleteProfiles.AsNoTracking()
+            .Where(p => p.UserId == userId)
+            .Select(p => p.TimeZone)
+            .SingleOrDefaultAsync(ct);
+
+        // Same default as a new AthleteProfile.
+        return timeZone ?? new Athletes.AthleteProfile().TimeZone;
+    }
 }
