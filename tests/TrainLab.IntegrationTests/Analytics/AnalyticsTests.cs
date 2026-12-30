@@ -23,12 +23,19 @@ public class AnalyticsTests
     {
         (await client.PutAsJsonAsync("/api/profile", new
         {
-            sex = "Male", birthYear = 1998, weightKg = 70.0, restingHr = 50, maxHr = 195, timeZone = "Europe/Copenhagen",
+            sex = "Male",
+            birthYear = 1998,
+            weightKg = 70.0,
+            restingHr = 50,
+            maxHr = 195,
+            timeZone = "Europe/Copenhagen",
         }, Json)).EnsureSuccessStatusCode();
 
         (await client.PostAsJsonAsync("/api/zones", new
         {
-            sport = "Running", lthr = 170, effectiveFrom = "2020-01-01",
+            sport = "Running",
+            lthr = 170,
+            effectiveFrom = "2020-01-01",
         }, Json)).EnsureSuccessStatusCode();
     }
 
