@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { describeForm, toneTextClass } from '../analytics/analyticsText'
-import { usePmc, useWeekly } from '../analytics/useAnalytics'
+import { usePmc, useRecalculate, useWeekly } from '../analytics/useAnalytics'
 import { BarChart } from '../components/charts/BarChart'
 import { MultiLineChart } from '../components/charts/MultiLineChart'
 import { formatDuration } from '../lib/format'
@@ -15,13 +15,14 @@ export default function AnalyticsPage() {
   const [days, setDays] = useState(90)
   const pmc = usePmc(days)
   const weekly = useWeekly(12)
+  const recalculate = useRecalculate()
 
   const today = pmc.data?.at(-1)
   const form = today ? describeForm(today.tsb) : null
   const xs = (pmc.data ?? []).map((d) => Date.parse(d.date))
 
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <div>
         <h1 className="text-2xl font-bold">Analytics</h1>
         <p className="mt-1 opacity-70">
@@ -30,7 +31,7 @@ export default function AnalyticsPage() {
       </div>
 
       {today && (
-        <div className="stats stats-vertical bg-base-100 shadow sm:stats-horizontal">
+        <div className="stats stats-vertical panel sm:stats-horizontal">
           <div className="stat">
             <div className="stat-title">Fitness (CTL)</div>
             <div className="stat-value text-info">{Math.round(today.ctl)}</div>
@@ -47,7 +48,7 @@ export default function AnalyticsPage() {
         </div>
       )}
 
-      <div className="card bg-base-100 shadow">
+      <div className="card panel">
         <div className="card-body">
           <div role="tablist" className="tabs tabs-box self-end">
             {ranges.map((r) => (
@@ -81,7 +82,7 @@ export default function AnalyticsPage() {
       </div>
 
       {weekly.data && (
-        <div className="card bg-base-100 shadow">
+        <div className="card panel">
           <div className="card-body">
             <BarChart
               title="Weekly training load"
@@ -95,10 +96,18 @@ export default function AnalyticsPage() {
         </div>
       )}
 
-      <p className="text-xs opacity-60">
-        Load per activity is normalized TRIMP: Banister's heart-rate-reserve formula, scaled so one hour at your
-        threshold heart rate = 100. Days are counted in UTC.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-2xl text-xs opacity-60">
+          Load per activity is normalized TRIMP: Banister's heart-rate-reserve formula, scaled so one hour at your
+          threshold heart rate = 100. Days follow the time zone in your settings. Changing zones or heart rates
+          recalculates your history automatically.
+        </p>
+        <button className="btn btn-ghost btn-sm" onClick={() => recalculate.mutate()} disabled={recalculate.isPending}>
+          {recalculate.isPending && <span className="loading loading-spinner loading-xs" />}
+          {recalculate.isPending ? 'Recalculating' : 'Recalculate all activities'}
+        </button>
+      </div>
+      {recalculate.isError && <div role="alert" className="alert alert-error">{recalculate.error.message}</div>}
     </div>
   )
 }

@@ -18,7 +18,7 @@ export default function ActivitiesPage() {
   const lastPage = data ? Math.max(1, Math.ceil(data.totalCount / PAGE_SIZE)) : 1
 
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Activities</h1>
@@ -52,7 +52,7 @@ export default function ActivitiesPage() {
       )}
 
       {data && data.items.length > 0 && (
-        <div className={`overflow-x-auto ${isPlaceholderData ? 'opacity-60' : ''}`}>
+        <div className={`panel overflow-x-auto ${isPlaceholderData ? 'opacity-60' : ''}`}>
           <table className="table">
             <thead>
               <tr>

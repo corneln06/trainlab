@@ -46,7 +46,7 @@ export default function ActivityDetailPage() {
   })
 
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <div>
         <Link to="/activities" className="link link-hover text-sm opacity-70">← Activities</Link>
         <h1 className="mt-1 text-2xl font-bold">
@@ -58,7 +58,7 @@ export default function ActivityDetailPage() {
         <p className="opacity-70">{formatDateTime(summary.startedAt)}</p>
       </div>
 
-      <div className="stats stats-vertical bg-base-100 shadow sm:stats-horizontal">
+      <div className="stats stats-vertical panel sm:stats-horizontal">
         <Stat label="Distance" value={formatDistance(summary.distanceMeters)} />
         <Stat label="Moving time" value={formatDuration(summary.timerSeconds)} />
         <Stat label={pace ? 'Avg pace' : 'Avg speed'} value={formatPaceOrSpeed(summary.sport, summary.averageSpeedMps)} />
@@ -73,7 +73,7 @@ export default function ActivityDetailPage() {
 
       <ActivityLoadCard activityId={id} />
 
-      <div className="card bg-base-100 shadow">
+      <div className="card panel">
         <div className="card-body gap-6">
           {samples.isPending && <span className="loading loading-spinner" />}
           {hasHeartRate && (
@@ -107,7 +107,7 @@ export default function ActivityDetailPage() {
       </div>
 
       {route.data && route.data.length > 1 && (
-        <div className="card bg-base-100 shadow">
+        <div className="card panel">
           <div className="card-body">
             <h2 className="card-title text-base">Route</h2>
             <RouteSketch route={route.data} />

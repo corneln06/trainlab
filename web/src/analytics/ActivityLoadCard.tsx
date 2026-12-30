@@ -13,7 +13,7 @@ export function ActivityLoadCard({ activityId }: { activityId: string }) {
   const totalZoneSeconds = data.timeInZones.reduce((sum, z) => sum + z.seconds, 0)
 
   return (
-    <div className="card bg-base-100 shadow">
+    <div className="card panel">
       <div className="card-body gap-4">
         <h2 className="card-title text-base">Training effect</h2>
 
