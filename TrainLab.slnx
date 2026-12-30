@@ -12,6 +12,7 @@
     <Project Path="src/TrainLab.Modules.Profile/TrainLab.Modules.Profile.csproj" />
     <Project Path="src/TrainLab.SharedKernel/TrainLab.SharedKernel.csproj" />
     <Project Path="src/TrainLab.Tools.BulkImport/TrainLab.Tools.BulkImport.csproj" />
+    <Project Path="src/TrainLab.Tools.FitAnonymizer/TrainLab.Tools.FitAnonymizer.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TrainLab.IntegrationTests/TrainLab.IntegrationTests.csproj" />

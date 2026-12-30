@@ -14,18 +14,26 @@ using TrainLab.Api.Persistence;
 using TrainLab.Infrastructure;
 using TrainLab.Infrastructure.Persistence;
 using TrainLab.Infrastructure.Storage;
+using TrainLab.Modules.Activities.Browsing;
 using TrainLab.Modules.Activities.Persistence;
+using TrainLab.Modules.Activities.Storing;
+using TrainLab.Modules.Analytics.Loads;
 using TrainLab.Modules.Analytics.Persistence;
+using TrainLab.Modules.Analytics.Recalculation;
 using TrainLab.Modules.Import;
 using TrainLab.Modules.Import.Parsing;
 using TrainLab.Modules.Import.Persistence;
 using TrainLab.Modules.Import.Processing;
 using TrainLab.Modules.Import.Uploads;
 using TrainLab.Modules.Maps.Persistence;
+using TrainLab.Modules.Maps.Routes;
 using TrainLab.Modules.Profile.Athletes;
 using TrainLab.Modules.Profile.Persistence;
 using TrainLab.Modules.Profile.Users;
 using TrainLab.Modules.Profile.Zones;
+using TrainLab.SharedKernel.Contracts.Activities;
+using TrainLab.SharedKernel.Contracts.Athletes;
+using TrainLab.SharedKernel.Contracts.Imports;
 using TrainLab.SharedKernel.Events;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -87,6 +95,15 @@ builder.Services.AddScoped<ZoneSetLookup>();
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
 builder.Services.AddSingleton<IFitParser, FitParser>();
 builder.Services.AddHostedService<ImportWorker>();
+builder.Services.AddScoped<IEventHandler<ActivityParsed>, ActivityParsedHandler>();
+builder.Services.AddScoped<IAthleteMetricsProvider, AthleteMetricsProvider>();
+builder.Services.AddScoped<IActivityHistory, ActivityHistory>();
+builder.Services.AddScoped<ActivityLoadCalculator>();
+builder.Services.AddScoped<IEventHandler<ActivityStored>, ActivityStoredHandler>();
+builder.Services.AddSingleton<RecalculationQueue>();
+builder.Services.AddScoped<IEventHandler<AthleteMetricsChanged>, AthleteMetricsChangedHandler>();
+builder.Services.AddHostedService<LoadRecalculationWorker>();
+builder.Services.AddScoped<IEventHandler<ActivityStored>, ActivityStoredRouteHandler>();
 
 var app = builder.Build();
 
@@ -124,6 +141,9 @@ api.MapGet("/me", (ClaimsPrincipal user) => TypedResults.Ok(new
 api.MapProfileEndpoints();
 api.MapZoneEndpoints();
 api.MapImportEndpoints();
+api.MapActivityEndpoints();
+api.MapAnalyticsEndpoints();
+api.MapMapEndpoints();
 app.Map("/api/{**rest}", () => TypedResults.NotFound());
 
 app.MapFallbackToFile("index.html");

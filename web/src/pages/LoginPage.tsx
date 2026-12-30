@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -27,8 +28,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-base-200 p-4">
-      <form onSubmit={handleSubmit} className="card w-full max-w-sm bg-base-100 shadow">
+    <div className="backdrop flex min-h-screen flex-col items-center justify-center gap-6 bg-base-200 p-4">
+      <div className="flex items-center gap-2">
+        <BrandMark className="h-9 w-9" />
+        <span className="text-2xl font-semibold tracking-tight">TrainLab</span>
+      </div>
+      <form onSubmit={handleSubmit} className="card panel w-full max-w-sm">
         <div className="card-body gap-4">
           <h1 className="card-title text-2xl">Log in to TrainLab</h1>
 

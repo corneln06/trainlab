@@ -7,6 +7,8 @@ using TrainLab.Infrastructure.Storage;
 using TrainLab.Modules.Import.Parsing;
 using TrainLab.Modules.Import.Persistence;
 using TrainLab.Modules.Import.Uploads;
+using TrainLab.SharedKernel.Contracts.Imports;
+using TrainLab.SharedKernel.Events;
 
 namespace TrainLab.Modules.Import.Processing;
 
@@ -83,6 +85,7 @@ public sealed class ImportWorker(
         var db = scope.ServiceProvider.GetRequiredService<ImportDbContext>();
         var storage = scope.ServiceProvider.GetRequiredService<IFileStorage>();
         var parser = scope.ServiceProvider.GetRequiredService<IFitParser>();
+        var events = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
 
         var job = await db.ImportJobs
             .Where(j => j.Status == ImportStatus.Queued)
@@ -105,15 +108,16 @@ public sealed class ImportWorker(
             await using var stream = await storage.OpenReadAsync(rawFile.StorageKey, ct);
             var activity = parser.Parse(stream);
 
+            // Hand the parsed file to the Activities module. Only once it is stored
+            // does the job count as completed; if storing throws, the job fails.
+            await events.PublishAsync(new ActivityParsed(job.UserId, rawFile.Id, activity), ct);
+
             job.Status = ImportStatus.Completed;
             job.Error = null;
 
             logger.LogInformation(
                 "Import job {JobId} completed: {Sessions} session(s), {Records} records, started {Start}",
                 job.Id, activity.Sessions.Count, activity.Records.Count, activity.StartTime);
-
-            // Next step (Activities module): publish an event with the parsed activity
-            // so Activities can store it. Nothing consumes it yet.
         }
         catch (InvalidFitFileException ex)
         {

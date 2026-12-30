@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 
 using TrainLab.Modules.Profile.Persistence;
+using TrainLab.SharedKernel.Contracts.Athletes;
+using TrainLab.SharedKernel.Events;
 using TrainLab.SharedKernel.Users;
 
 namespace TrainLab.Modules.Profile.Zones;
@@ -48,7 +50,8 @@ public static class ZoneEndpoints
         IValidator<CreateZoneSetRequest> validator,
         ClaimsPrincipal user,
         ProfileDbContext db,
-        CancellationToken ct)
+        CancellationToken ct,
+        IEventPublisher events)
     {
         var validation = await validator.ValidateAsync(request, ct);
         if (!validation.IsValid)
@@ -79,6 +82,9 @@ public static class ZoneEndpoints
 
         db.ZoneSets.Add(zoneSet);
         await db.SaveChangesAsync(ct);
+
+        // New zones change training load and time in zones: let Analytics recalculate.
+        await events.PublishAsync(new AthleteMetricsChanged(userId), ct);
 
         return TypedResults.Created($"/api/zones/{zoneSet.Id}", ZoneSetResponse.From(zoneSet));
     }

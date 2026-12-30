@@ -11,7 +11,7 @@ export default function ZonesPage() {
   const today = todayIso()
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <div>
         <h1 className="text-2xl font-bold">Heart-rate zones</h1>
         <p className="mt-1 opacity-70">Based on your lactate threshold, per sport.</p>
@@ -27,7 +27,7 @@ export default function ZonesPage() {
             const current = currentZoneSet(sets, sport, today)
 
             return (
-              <div key={sport} className="card bg-base-100 shadow">
+              <div key={sport} className="card panel">
                 <div className="card-body gap-4">
                   <h2 className="card-title">
                     {sport}

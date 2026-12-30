@@ -26,7 +26,7 @@ export default function NewZoneSetForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card bg-base-100 shadow">
+    <form onSubmit={handleSubmit} className="card panel">
       <div className="card-body gap-4">
         <h2 className="card-title">New zones</h2>
         <p className="text-sm opacity-70">

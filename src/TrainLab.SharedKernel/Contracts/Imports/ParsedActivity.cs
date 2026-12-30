@@ -1,4 +1,4 @@
-namespace TrainLab.Modules.Import.Parsing;
+namespace TrainLab.SharedKernel.Contracts.Imports;
 
 /// <summary>Everything the import needs from one FIT file. Times are UTC.</summary>
 public sealed record ParsedActivity(

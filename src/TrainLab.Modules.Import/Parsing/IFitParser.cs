@@ -1,3 +1,5 @@
+using TrainLab.SharedKernel.Contracts.Imports;
+
 namespace TrainLab.Modules.Import.Parsing;
 
 public interface IFitParser
