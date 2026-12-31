@@ -6,6 +6,7 @@
     <ProjectReference Include="..\TrainLab.Modules.Analytics\TrainLab.Modules.Analytics.csproj" />
     <ProjectReference Include="..\TrainLab.Modules.Import\TrainLab.Modules.Import.csproj" />
     <ProjectReference Include="..\TrainLab.Modules.Maps\TrainLab.Modules.Maps.csproj" />
+    <ProjectReference Include="..\TrainLab.Modules.Planning\TrainLab.Modules.Planning.csproj" />
     <ProjectReference Include="..\TrainLab.Modules.Profile\TrainLab.Modules.Profile.csproj" />
     <ProjectReference Include="..\TrainLab.Modules.Strava\TrainLab.Modules.Strava.csproj" />
   </ItemGroup>

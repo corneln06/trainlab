@@ -4,6 +4,7 @@ using TrainLab.Modules.Activities.Persistence;
 using TrainLab.Modules.Analytics.Persistence;
 using TrainLab.Modules.Import.Persistence;
 using TrainLab.Modules.Maps.Persistence;
+using TrainLab.Modules.Planning.Persistence;
 using TrainLab.Modules.Profile.Persistence;
 using TrainLab.Modules.Strava.Persistence;
 
@@ -25,6 +26,7 @@ public class DatabaseMigrator
             services.GetRequiredService<AnalyticsDbContext>(),
             services.GetRequiredService<MapsDbContext>(),
             services.GetRequiredService<StravaDbContext>(),
+            services.GetRequiredService<PlanningDbContext>(),
         ];
         foreach (var context in contexts)
         {

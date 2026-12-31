@@ -9,6 +9,7 @@ import DashboardPage from "./pages/DashboardPage.tsx";
 import ActivitiesPage from "./pages/ActivitiesPage.tsx";
 import ActivityDetailPage from "./pages/ActivityDetailPage.tsx";
 import AnalyticsPage from "./pages/AnalyticsPage.tsx";
+import CalendarPage from './pages/CalendarPage'
 import HeatmapPage from "./pages/HeatmapPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
@@ -34,6 +35,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="activities" element={<ActivitiesPage />} />
               <Route path="activities/:id" element={<ActivityDetailPage />} />
               <Route path="import" element={<ImportPage />} />
+              <Route path="calendar" element={<CalendarPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="heatmap" element={<HeatmapPage />} />
               <Route path="zones" element={<ZonesPage />} />

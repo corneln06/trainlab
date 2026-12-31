@@ -9,6 +9,7 @@
     <Project Path="src/TrainLab.Modules.Analytics/TrainLab.Modules.Analytics.csproj" />
     <Project Path="src/TrainLab.Modules.Import/TrainLab.Modules.Import.csproj" />
     <Project Path="src/TrainLab.Modules.Maps/TrainLab.Modules.Maps.csproj" />
+    <Project Path="src/TrainLab.Modules.Planning/TrainLab.Modules.Planning.csproj" />
     <Project Path="src/TrainLab.Modules.Profile/TrainLab.Modules.Profile.csproj" />
     <Project Path="src/TrainLab.Modules.Strava/TrainLab.Modules.Strava.csproj" />
     <Project Path="src/TrainLab.SharedKernel/TrainLab.SharedKernel.csproj" />

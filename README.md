@@ -31,6 +31,9 @@ PostGIS**, and a **React 19 + TypeScript** frontend.
   whole history is recalculated in the background.
 - **Strava sync**: connect your account and new activities arrive automatically.
   Workouts already imported from a FIT file are recognised and skipped.
+- **Training calendar**: plan structured workouts (warm-up, intervals with heart-rate,
+  pace or power targets, cool-down, bricks); finished activities tick them off
+  automatically, and missed ones are flagged.
 - **Heatmap** of all routes, with 300 m trimmed from every start and finish so it
   never reveals where you live.
 
@@ -125,6 +128,7 @@ src/
   TrainLab.Modules.Analytics    load, PMC, decoupling, zones, recalculation
   TrainLab.Modules.Maps         privacy-trimmed routes, heatmap
   TrainLab.Modules.Strava       Strava OAuth, rate-limited polling sync
+  TrainLab.Modules.Planning     training plan, structured steps, completion matching
   TrainLab.Tools.BulkImport     console uploader for large exports
   TrainLab.Tools.FitAnonymizer  moves GPS in test files
 tests/
@@ -139,6 +143,8 @@ docs/                           ADRs and a technical walkthrough
 - [x] Phase 1: import, activities, training load, PMC, decoupling, zones, heatmap
 - [x] Strava sync (OAuth, polling, duplicate detection)
 - [ ] Strava webhooks (needs the deployed app)
+- [x] Training calendar with structured workouts (Phase 3a)
+- [ ] AI coach: chat, plan proposals, adapting to feedback, Google Calendar (Phase 3b-3e, [design](docs/design/ai-coach.md))
 - [ ] Power-based load for cycling, zone calibration from recent data
 - [ ] Training planner
 - [ ] Live dashboard from Bluetooth heart-rate and power sensors

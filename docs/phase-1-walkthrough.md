@@ -308,3 +308,31 @@ Interview questions to expect: why is the callback anonymous and how is it still
 nonce cookie); why check duplicates before downloading (rate limits); what happens on restart
 mid-sync (resumes from `SyncedUpTo`); why not webhooks yet (no public URL); how would you scale
 the queue (database job table or a broker).
+
+---
+
+## Phase 3a: training plan and calendar (written by the assistant)
+
+Design: [docs/design/ai-coach.md](design/ai-coach.md); decisions: [ADR 0008](adr/0008-training-plan-model.md).
+
+```
+Calendar page ─ GET /api/planning/workouts?from&to   (+ GET /api/activities?from&to for unplanned ones)
+              ─ POST / PUT /api/planning/workouts[/{id}]   → PlannedWorkoutRequestValidator + StepRules
+              ─ POST /{id}/status (Skipped/Planned) · DELETE /{id}
+
+ActivityStored ──► ActivityStoredPlanHandler
+                   local day (AthleteDays, profile time zone) → PlanMatching.Pick → Completed + activity id
+```
+
+- `Steps/WorkoutStep.cs`: the step records and `StepJson` (enums stored as names, nulls left out).
+- `Steps/StepRules.cs`: every rule in one place; error messages carry a path like
+  `steps[1].steps[0]` so the UI can show exactly which step is wrong.
+- `Steps/StepCalculator.cs`: totals with repeats counted out; the frontend's `planning/steps.ts`
+  mirrors it, and both have tests with the same numbers.
+- `Workouts/PlannedWorkoutDto`: status "Missed" is computed from "today" in the athlete's time zone.
+- Frontend: `planning/` holds types, date helpers (dates as `yyyy-mm-dd` strings to avoid
+  time zone bugs), the step editor (form-friendly drafts converted to API steps) and the dialog.
+
+Interview questions to expect: why JSON instead of a steps table; why "missed" isn't stored;
+what happens with two activities on a day with one planned workout; how you'd let the coach
+change a workout safely (same validator, plus `UpdatedAt` to detect stale proposals).

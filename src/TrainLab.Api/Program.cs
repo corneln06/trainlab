@@ -27,6 +27,9 @@ using TrainLab.Modules.Import.Processing;
 using TrainLab.Modules.Import.Uploads;
 using TrainLab.Modules.Maps.Persistence;
 using TrainLab.Modules.Maps.Routes;
+using TrainLab.Modules.Planning.Completion;
+using TrainLab.Modules.Planning.Persistence;
+using TrainLab.Modules.Planning.Workouts;
 using TrainLab.Modules.Profile.Athletes;
 using TrainLab.Modules.Profile.Persistence;
 using TrainLab.Modules.Profile.Users;
@@ -76,8 +79,10 @@ builder.Services.AddDbContext<ImportDbContext>(o => o.UseTrainLabPostgres(connec
 builder.Services.AddDbContext<AnalyticsDbContext>(o => o.UseTrainLabPostgres(connectionString, AnalyticsDbContext.Schema));
 builder.Services.AddDbContext<MapsDbContext>(o => o.UseTrainLabPostgres(connectionString, MapsDbContext.Schema));
 builder.Services.AddDbContext<StravaDbContext>(o => o.UseTrainLabPostgres(connectionString, StravaDbContext.Schema));
+builder.Services.AddDbContext<PlanningDbContext>(o => o.UseTrainLabPostgres(connectionString, PlanningDbContext.Schema));
 builder.Services
-    .AddValidatorsFromAssemblyContaining<UpdateAthleteProfileValidator>();
+    .AddValidatorsFromAssemblyContaining<UpdateAthleteProfileValidator>()
+    .AddValidatorsFromAssemblyContaining<PlannedWorkoutRequestValidator>();
 
 builder.Services.AddIdentityApiEndpoints<User>()
     .AddEntityFrameworkStores<ProfileDbContext>();
@@ -111,6 +116,10 @@ builder.Services.AddScoped<IEventHandler<AthleteMetricsChanged>, AthleteMetricsC
 builder.Services.AddHostedService<LoadRecalculationWorker>();
 builder.Services.AddScoped<IEventHandler<ActivityStored>, ActivityStoredRouteHandler>();
 builder.Services.AddScoped<IActivityLookup, ActivityLookup>();
+
+// Training plan (Phase 3a).
+builder.Services.AddScoped<AthleteDays>();
+builder.Services.AddScoped<IEventHandler<ActivityStored>, ActivityStoredPlanHandler>();
 
 // Strava sync (Phase 2). Without Strava:ClientId/ClientSecret the endpoints say "not configured".
 builder.Services.Configure<StravaOptions>(builder.Configuration.GetSection(StravaOptions.SectionName));
@@ -162,6 +171,7 @@ api.MapActivityEndpoints();
 api.MapAnalyticsEndpoints();
 api.MapMapEndpoints();
 api.MapStravaEndpoints();
+api.MapPlanningEndpoints();
 app.Map("/api/{**rest}", () => TypedResults.NotFound());
 
 app.MapFallbackToFile("index.html");

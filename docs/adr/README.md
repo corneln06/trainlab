@@ -12,3 +12,4 @@ and what it costs. Format: Michael Nygard's ADR template.
 | [0005](0005-route-privacy.md) | Trim route starts and finishes before they leave the Maps module | Accepted |
 | [0006](0006-background-recalculation.md) | Recalculate history in a background worker with an in-memory queue | Accepted |
 | [0007](0007-strava-sync.md) | Strava sync: polling, streams as the data source, first copy wins | Accepted |
+| [0008](0008-training-plan-model.md) | Training plan: structured steps as JSON, completion by matching activities | Accepted |
