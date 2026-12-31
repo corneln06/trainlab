@@ -84,7 +84,7 @@ public class ActivityStorageTests
     {
         var userId = Guid.NewGuid();
         var start = new DateTimeOffset(2026, 12, 2, 7, 0, 0, TimeSpan.Zero);
-        ParsedActivity Run(DateTimeOffset at) => new(
+        static ParsedActivity Run(DateTimeOffset at) => new(
             at,
             [new ParsedSession("Running", null, at, 1800, 1790, 5000, 150, 170)],
             [new ParsedRecord(at, 140, 3.0, 0, 10, null, 85, null, null)]);
