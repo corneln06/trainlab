@@ -8,26 +8,43 @@ using TrainLab.SharedKernel.Events;
 
 namespace TrainLab.Modules.Activities.Storing;
 
-/// <summary>Stores a parsed FIT file as an activity with its per-second samples.</summary>
+/// <summary>Stores a parsed workout (FIT file or Strava) as an activity with its per-second samples.</summary>
 public sealed class ActivityParsedHandler(
     ActivitiesDbContext db,
+    IActivityLookup lookup,
     TimeProvider clock,
     IEventPublisher events,
     ILogger<ActivityParsedHandler> logger) : IEventHandler<ActivityParsed>
 {
     public async Task HandleAsync(ActivityParsed domainEvent, CancellationToken cancellationToken)
     {
-        // Idempotent: a retried import job must not store the same file twice.
-        var exists = await db.Activities
-            .AnyAsync(a => a.RawFileId == domainEvent.RawFileId, cancellationToken);
+        var source = domainEvent.Source;
+
+        // Idempotent: a retried import job or a second Strava sync must not store it twice.
+        var exists = source.RawFileId is { } rawFileId
+            ? await db.Activities.AnyAsync(a => a.RawFileId == rawFileId, cancellationToken)
+            : await db.Activities.AnyAsync(
+                a => a.UserId == domainEvent.UserId && a.Source == source.Kind && a.ExternalId == source.ExternalId,
+                cancellationToken);
         if (exists)
         {
-            logger.LogInformation("Activity for raw file {RawFileId} already stored", domainEvent.RawFileId);
+            logger.LogInformation("Activity from {Source} already stored", source);
             return;
         }
 
         var activity = ActivityMapper.ToActivity(
-            domainEvent.Activity, domainEvent.UserId, domainEvent.RawFileId, clock.GetUtcNow());
+            domainEvent.Activity, domainEvent.UserId, source, clock.GetUtcNow());
+
+        // The same workout from another source (Garmin syncs to Strava): keep the first one.
+        var duplicateOf = await lookup.FindSameWorkoutAsync(
+            activity.UserId, activity.StartedAt, activity.ElapsedSeconds, cancellationToken);
+        if (duplicateOf is not null)
+        {
+            logger.LogInformation(
+                "Skipped {Source}: same workout as activity {ActivityId}", source, duplicateOf);
+            return;
+        }
+
         var samples = ActivityMapper.ToSamples(domainEvent.Activity, activity.Id);
 
         db.Activities.Add(activity);
@@ -49,7 +66,7 @@ public sealed class ActivityParsedHandler(
         }
 
         logger.LogInformation(
-            "Stored activity {ActivityId} ({Sport}, {Samples} samples) for raw file {RawFileId}",
-            activity.Id, activity.Sport, samples.Count, domainEvent.RawFileId);
+            "Stored activity {ActivityId} ({Sport}, {Samples} samples) from {Source}",
+            activity.Id, activity.Sport, samples.Count, source);
     }
 }

@@ -13,8 +13,8 @@ using File = System.IO.File;
 // lengths, shapes and the summary values in the golden JSON files don't change.
 // Files that are not valid FIT files (the corrupt test fixtures) are skipped.
 //
-// Known issue: on the test files a shift of -14.1 moved positions by -28.2 degrees (cause not yet
-// found). Always check the result with a FIT viewer before committing, and never run it twice.
+// It changes the files in place, so running it twice shifts twice. Check the result with a FIT
+// viewer before committing.
 
 if (args.Length != 2 || !Directory.Exists(args[0]) || !double.TryParse(args[1], out var shiftDegrees))
 {

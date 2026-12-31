@@ -11,3 +11,4 @@ and what it costs. Format: Michael Nygard's ADR template.
 | [0004](0004-training-load-model.md) | Heart-rate based load: normalized TRIMP with an hrTSS fallback | Accepted |
 | [0005](0005-route-privacy.md) | Trim route starts and finishes before they leave the Maps module | Accepted |
 | [0006](0006-background-recalculation.md) | Recalculate history in a background worker with an in-memory queue | Accepted |
+| [0007](0007-strava-sync.md) | Strava sync: polling, streams as the data source, first copy wins | Accepted |

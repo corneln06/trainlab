@@ -1,4 +1,5 @@
 import ProfileForm from '../profile/ProfileForm'
+import StravaCard from '../strava/StravaCard'
 import { useProfile } from '../profile/useProfile'
 
 export default function SettingsPage() {
@@ -15,6 +16,10 @@ export default function SettingsPage() {
           <div role="alert" className="alert alert-error">Could not load your profile.</div>
         )}
         {data && <ProfileForm profile={data} />}
+      </div>
+
+      <div className="mt-8">
+        <StravaCard />
       </div>
     </div>
   )

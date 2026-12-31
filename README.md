@@ -29,6 +29,8 @@ PostGIS**, and a **React 19 + TypeScript** frontend.
   zone sets that change over time (effective dates).
 - **Automatic recalculation**: change your zones or heart-rate settings and your
   whole history is recalculated in the background.
+- **Strava sync**: connect your account and new activities arrive automatically.
+  Workouts already imported from a FIT file are recognised and skipped.
 - **Heatmap** of all routes, with 300 m trimmed from every start and finish so it
   never reveals where you live.
 
@@ -38,7 +40,7 @@ PostGIS**, and a **React 19 + TypeScript** frontend.
                React SPA (Vite)  ──►  /api  (ASP.NET Core minimal APIs, cookie auth)
                                          │
    ┌──────────┬──────────────┬───────────┼─────────────┬──────────┐
-   │ Profile  │   Import     │ Activities│  Analytics  │   Maps   │   modules
+   │ Profile  │ Import/Strava│ Activities│  Analytics  │   Maps   │   modules
    │ users,   │ uploads,     │ activities│  load, PMC, │  routes, │
    │ zones    │ FIT parsing  │ + samples │  decoupling │  heatmap │
    └──────────┴──────┬───────┴─────┬─────┴──────┬──────┴────┬─────┘
@@ -80,6 +82,16 @@ Open http://localhost:5173, register, set your profile and zones, and import a
 few FIT files. In development the API reference is at http://localhost:5222/scalar
 and logs are in Seq at http://localhost:8082.
 
+**Strava sync (optional):** create an API app at strava.com/settings/api with
+callback domain `localhost`, then:
+
+```bash
+dotnet user-secrets set "Strava:ClientId" "<id>" --project src/TrainLab.Api
+dotnet user-secrets set "Strava:ClientSecret" "<secret>" --project src/TrainLab.Api
+```
+
+and connect from the Settings page.
+
 **Importing a whole Garmin export:**
 
 ```bash
@@ -112,6 +124,7 @@ src/
   TrainLab.Modules.Activities   activities, samples, browsing endpoints
   TrainLab.Modules.Analytics    load, PMC, decoupling, zones, recalculation
   TrainLab.Modules.Maps         privacy-trimmed routes, heatmap
+  TrainLab.Modules.Strava       Strava OAuth, rate-limited polling sync
   TrainLab.Tools.BulkImport     console uploader for large exports
   TrainLab.Tools.FitAnonymizer  moves GPS in test files
 tests/
@@ -124,7 +137,8 @@ docs/                           ADRs and a technical walkthrough
 ## Roadmap
 
 - [x] Phase 1: import, activities, training load, PMC, decoupling, zones, heatmap
-- [ ] Strava sync (OAuth + webhooks), so new activities arrive automatically
+- [x] Strava sync (OAuth, polling, duplicate detection)
+- [ ] Strava webhooks (needs the deployed app)
 - [ ] Power-based load for cycling, zone calibration from recent data
 - [ ] Training planner
 - [ ] Live dashboard from Bluetooth heart-rate and power sensors

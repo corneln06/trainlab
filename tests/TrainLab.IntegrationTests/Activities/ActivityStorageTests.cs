@@ -65,7 +65,7 @@ public class ActivityStorageTests
                 new ParsedRecord(start, 140, 3.3, 0, 10, null, 85, null, null),
                 new ParsedRecord(start.AddSeconds(1), 141, 3.3, 3.3, 10, null, 85, null, null),
             ]);
-        var domainEvent = new ActivityParsed(userId, rawFileId, parsed);
+        var domainEvent = new ActivityParsed(userId, ActivitySource.FitFile(rawFileId), parsed);
 
         for (var i = 0; i < 2; i++)
         {
@@ -77,5 +77,32 @@ public class ActivityStorageTests
         using var check = _factory.Services.CreateScope();
         var db = check.ServiceProvider.GetRequiredService<ActivitiesDbContext>();
         (await db.Activities.CountAsync(a => a.RawFileId == rawFileId)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task The_same_workout_from_strava_is_skipped_when_the_fit_file_is_already_stored()
+    {
+        var userId = Guid.NewGuid();
+        var start = new DateTimeOffset(2026, 12, 2, 7, 0, 0, TimeSpan.Zero);
+        ParsedActivity Run(DateTimeOffset at) => new(
+            at,
+            [new ParsedSession("Running", null, at, 1800, 1790, 5000, 150, 170)],
+            [new ParsedRecord(at, 140, 3.0, 0, 10, null, 85, null, null)]);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var publisher = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
+            await publisher.PublishAsync(new ActivityParsed(userId, ActivitySource.FitFile(Guid.NewGuid()), Run(start)));
+            // Strava's copy starts 40 seconds later: same workout.
+            await publisher.PublishAsync(new ActivityParsed(userId, ActivitySource.Strava(123456), Run(start.AddSeconds(40))));
+            // A different workout later that day is stored.
+            await publisher.PublishAsync(new ActivityParsed(userId, ActivitySource.Strava(123457), Run(start.AddHours(8))));
+        }
+
+        using var check = _factory.Services.CreateScope();
+        var db = check.ServiceProvider.GetRequiredService<ActivitiesDbContext>();
+        var stored = await db.Activities.Where(a => a.UserId == userId).OrderBy(a => a.StartedAt).ToListAsync();
+        stored.Select(a => a.Source).ShouldBe(["FitFile", "Strava"]);
+        stored[1].ExternalId.ShouldBe("123457");
     }
 }
