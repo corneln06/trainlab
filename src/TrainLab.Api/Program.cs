@@ -27,10 +27,18 @@ using TrainLab.Modules.Import.Processing;
 using TrainLab.Modules.Import.Uploads;
 using TrainLab.Modules.Maps.Persistence;
 using TrainLab.Modules.Maps.Routes;
+using TrainLab.Modules.Planning.Completion;
+using TrainLab.Modules.Planning.Persistence;
+using TrainLab.Modules.Planning.Workouts;
 using TrainLab.Modules.Profile.Athletes;
 using TrainLab.Modules.Profile.Persistence;
 using TrainLab.Modules.Profile.Users;
 using TrainLab.Modules.Profile.Zones;
+using TrainLab.Modules.Strava;
+using TrainLab.Modules.Strava.Client;
+using TrainLab.Modules.Strava.Connections;
+using TrainLab.Modules.Strava.Persistence;
+using TrainLab.Modules.Strava.Sync;
 using TrainLab.SharedKernel.Contracts.Activities;
 using TrainLab.SharedKernel.Contracts.Athletes;
 using TrainLab.SharedKernel.Contracts.Imports;
@@ -70,8 +78,11 @@ builder.Services.AddDbContext<ProfileDbContext>(o => o.UseTrainLabPostgres(conne
 builder.Services.AddDbContext<ImportDbContext>(o => o.UseTrainLabPostgres(connectionString, ImportDbContext.Schema));
 builder.Services.AddDbContext<AnalyticsDbContext>(o => o.UseTrainLabPostgres(connectionString, AnalyticsDbContext.Schema));
 builder.Services.AddDbContext<MapsDbContext>(o => o.UseTrainLabPostgres(connectionString, MapsDbContext.Schema));
+builder.Services.AddDbContext<StravaDbContext>(o => o.UseTrainLabPostgres(connectionString, StravaDbContext.Schema));
+builder.Services.AddDbContext<PlanningDbContext>(o => o.UseTrainLabPostgres(connectionString, PlanningDbContext.Schema));
 builder.Services
-    .AddValidatorsFromAssemblyContaining<UpdateAthleteProfileValidator>();
+    .AddValidatorsFromAssemblyContaining<UpdateAthleteProfileValidator>()
+    .AddValidatorsFromAssemblyContaining<PlannedWorkoutRequestValidator>();
 
 builder.Services.AddIdentityApiEndpoints<User>()
     .AddEntityFrameworkStores<ProfileDbContext>();
@@ -104,6 +115,21 @@ builder.Services.AddSingleton<RecalculationQueue>();
 builder.Services.AddScoped<IEventHandler<AthleteMetricsChanged>, AthleteMetricsChangedHandler>();
 builder.Services.AddHostedService<LoadRecalculationWorker>();
 builder.Services.AddScoped<IEventHandler<ActivityStored>, ActivityStoredRouteHandler>();
+builder.Services.AddScoped<IActivityLookup, ActivityLookup>();
+
+// Training plan (Phase 3a).
+builder.Services.AddScoped<AthleteDays>();
+builder.Services.AddScoped<IEventHandler<ActivityStored>, ActivityStoredPlanHandler>();
+
+// Strava sync (Phase 2). Without Strava:ClientId/ClientSecret the endpoints say "not configured".
+builder.Services.Configure<StravaOptions>(builder.Configuration.GetSection(StravaOptions.SectionName));
+builder.Services.AddSingleton<StravaRateLimit>();
+builder.Services.AddHttpClient<StravaClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddSingleton<OAuthState>();
+builder.Services.AddScoped<StravaTokenService>();
+builder.Services.AddScoped<StravaSyncService>();
+builder.Services.AddSingleton<StravaSyncQueue>();
+builder.Services.AddHostedService<StravaSyncWorker>();
 
 var app = builder.Build();
 
@@ -144,6 +170,8 @@ api.MapImportEndpoints();
 api.MapActivityEndpoints();
 api.MapAnalyticsEndpoints();
 api.MapMapEndpoints();
+api.MapStravaEndpoints();
+api.MapPlanningEndpoints();
 app.Map("/api/{**rest}", () => TypedResults.NotFound());
 
 app.MapFallbackToFile("index.html");

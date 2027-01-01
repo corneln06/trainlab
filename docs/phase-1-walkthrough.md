@@ -270,3 +270,69 @@ export TRAINLAB_EMAIL=you@example.com
 read -s TRAINLAB_PASSWORD && export TRAINLAB_PASSWORD
 dotnet run --project src/TrainLab.Tools.BulkImport -- ~/Downloads/garmin-export
 ```
+
+---
+
+## Phase 2: Strava sync (written by the assistant)
+
+See [ADR 0007](adr/0007-strava-sync.md) for the decisions. How the code fits together:
+
+```
+Settings page ── "Connect Strava" (plain link) ──► GET /api/strava/connect
+   302 to strava.com/oauth/authorize?state=<encrypted user + nonce>   (+ nonce cookie, SameSite=Lax)
+strava.com ──► GET /api/strava/callback?code&scope&state   (anonymous; user comes from the state)
+   OAuthState.Validate → StravaClient.ExchangeCodeAsync → StravaTokenService.Store (encrypted)
+   → StravaSyncQueue.Enqueue → 302 /settings?strava=connected
+
+StravaSyncWorker (BackgroundService)
+   every 30 min: enqueue all connected users
+   loop: dequeue → StravaSyncService.SyncAsync(user)
+       GET /athlete/activities?after=<SyncedUpTo>        (pages of 100, oldest first)
+       per activity: already synced? manual? IActivityLookup says same workout? → record and skip
+                     else GET /activities/{id}/streams → StravaActivityMapper → ActivityParsed
+       SyncedUpTo saved after each activity (resumable)
+       StravaRateLimit: reads X-ReadRateLimit-* headers, waits or stops early
+```
+
+- **`ActivitySource`** replaced the bare `RawFileId` on `ActivityParsed`. An activity now has
+  `Source` ("FitFile"/"Strava"), a nullable `RawFileId` and an `ExternalId` (unique per user and
+  source), so both kinds of import are idempotent.
+- **`SameWorkout`** (Activities) is the duplicate rule; `ActivityLookup` exposes it to other
+  modules as `IActivityLookup`, and `ActivityParsedHandler` applies it to every source.
+- **Tests**: unit tests for the stream mapping, sport mapping, rate limit maths and OAuth state;
+  an integration test runs the whole flow (connect, callback, sync with one new, one duplicate
+  and one manual activity, encrypted tokens, disconnect) against `FakeStrava`, an
+  `HttpMessageHandler` that answers like strava.com.
+
+Interview questions to expect: why is the callback anonymous and how is it still safe (state +
+nonce cookie); why check duplicates before downloading (rate limits); what happens on restart
+mid-sync (resumes from `SyncedUpTo`); why not webhooks yet (no public URL); how would you scale
+the queue (database job table or a broker).
+
+---
+
+## Phase 3a: training plan and calendar (written by the assistant)
+
+Design: [docs/design/ai-coach.md](design/ai-coach.md); decisions: [ADR 0008](adr/0008-training-plan-model.md).
+
+```
+Calendar page ─ GET /api/planning/workouts?from&to   (+ GET /api/activities?from&to for unplanned ones)
+              ─ POST / PUT /api/planning/workouts[/{id}]   → PlannedWorkoutRequestValidator + StepRules
+              ─ POST /{id}/status (Skipped/Planned) · DELETE /{id}
+
+ActivityStored ──► ActivityStoredPlanHandler
+                   local day (AthleteDays, profile time zone) → PlanMatching.Pick → Completed + activity id
+```
+
+- `Steps/WorkoutStep.cs`: the step records and `StepJson` (enums stored as names, nulls left out).
+- `Steps/StepRules.cs`: every rule in one place; error messages carry a path like
+  `steps[1].steps[0]` so the UI can show exactly which step is wrong.
+- `Steps/StepCalculator.cs`: totals with repeats counted out; the frontend's `planning/steps.ts`
+  mirrors it, and both have tests with the same numbers.
+- `Workouts/PlannedWorkoutDto`: status "Missed" is computed from "today" in the athlete's time zone.
+- Frontend: `planning/` holds types, date helpers (dates as `yyyy-mm-dd` strings to avoid
+  time zone bugs), the step editor (form-friendly drafts converted to API steps) and the dialog.
+
+Interview questions to expect: why JSON instead of a steps table; why "missed" isn't stored;
+what happens with two activities on a day with one planned workout; how you'd let the coach
+change a workout safely (same validator, plus `UpdatedAt` to detect stale proposals).

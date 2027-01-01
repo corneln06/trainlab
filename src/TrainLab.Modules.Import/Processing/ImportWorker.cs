@@ -110,7 +110,7 @@ public sealed class ImportWorker(
 
             // Hand the parsed file to the Activities module. Only once it is stored
             // does the job count as completed; if storing throws, the job fails.
-            await events.PublishAsync(new ActivityParsed(job.UserId, rawFile.Id, activity), ct);
+            await events.PublishAsync(new ActivityParsed(job.UserId, ActivitySource.FitFile(rawFile.Id), activity), ct);
 
             job.Status = ImportStatus.Completed;
             job.Error = null;

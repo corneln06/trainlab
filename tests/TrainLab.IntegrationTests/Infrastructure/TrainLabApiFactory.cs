@@ -14,12 +14,16 @@ public sealed class TrainLabApiFactory : WebApplicationFactory<Program>, IAsyncL
 {
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("timescale/timescaledb-ha:pg17").Build();
 
+    // One folder for every host built from this factory (WithWebHostBuilder runs ConfigureWebHost
+    // again): they share the database, so they must share the uploaded files too.
+    private readonly string _storageRoot =
+        Path.Combine(Path.GetTempPath(), "trainlab-it", Guid.NewGuid().ToString("N"));
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", _database.GetConnectionString());
-        builder.UseSetting("Storage:RootPath",
-            Path.Combine(Path.GetTempPath(), "trainlab-it", Guid.NewGuid().ToString("N")));
+        builder.UseSetting("Storage:RootPath", _storageRoot);
     }
 
     public async Task InitializeAsync()

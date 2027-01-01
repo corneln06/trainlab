@@ -32,7 +32,8 @@ public static class ActivityEndpoints
 
     private static async Task<Ok<ActivityPageDto>> ListAsync(
         ClaimsPrincipal user, ActivitiesDbContext db, CancellationToken ct,
-        int page = 1, int pageSize = DefaultPageSize, string? sport = null)
+        int page = 1, int pageSize = DefaultPageSize, string? sport = null,
+        DateTimeOffset? from = null, DateTimeOffset? to = null)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
@@ -41,6 +42,11 @@ public static class ActivityEndpoints
         var query = db.Activities.AsNoTracking().Where(a => a.UserId == userId);
         if (!string.IsNullOrWhiteSpace(sport))
             query = query.Where(a => a.Sport == sport);
+        // Optional time window, e.g. for the calendar: activities that started in [from, to).
+        if (from is not null)
+            query = query.Where(a => a.StartedAt >= from);
+        if (to is not null)
+            query = query.Where(a => a.StartedAt < to);
 
         var total = await query.CountAsync(ct);
         var items = await query

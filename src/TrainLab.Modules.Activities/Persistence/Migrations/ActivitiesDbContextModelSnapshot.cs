@@ -48,13 +48,26 @@ namespace TrainLab.Modules.Activities.Persistence.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("elapsed_seconds");
 
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("external_id");
+
                     b.Property<int?>("MaxHeartRate")
                         .HasColumnType("integer")
                         .HasColumnName("max_heart_rate");
 
-                    b.Property<Guid>("RawFileId")
+                    b.Property<Guid?>("RawFileId")
                         .HasColumnType("uuid")
                         .HasColumnName("raw_file_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("FitFile")
+                        .HasColumnName("source");
 
                     b.Property<string>("Sport")
                         .IsRequired()
@@ -88,6 +101,11 @@ namespace TrainLab.Modules.Activities.Persistence.Migrations
 
                     b.HasIndex("UserId", "StartedAt")
                         .HasDatabaseName("ix_activities_user_id_started_at");
+
+                    b.HasIndex("UserId", "Source", "ExternalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_activities_user_source_external_id")
+                        .HasFilter("external_id IS NOT NULL");
 
                     b.ToTable("activities", "activities");
                 });

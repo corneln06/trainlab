@@ -11,6 +11,7 @@ const groups = [
     links: [
       { to: '/', label: 'Dashboard', icon: 'dashboard' },
       { to: '/activities', label: 'Activities', icon: 'activities' },
+      { to: '/calendar', label: 'Calendar', icon: 'calendar' },
       { to: '/analytics', label: 'Analytics', icon: 'analytics' },
       { to: '/heatmap', label: 'Heatmap', icon: 'heatmap' },
     ],

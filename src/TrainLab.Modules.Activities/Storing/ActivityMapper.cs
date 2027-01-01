@@ -3,13 +3,13 @@ using TrainLab.SharedKernel.Contracts.Imports;
 
 namespace TrainLab.Modules.Activities.Storing;
 
-/// <summary>Turns a parsed FIT file into an activity and its samples. Pure, so it is unit-tested.</summary>
+/// <summary>Turns a parsed workout (FIT file or Strava) into an activity and its samples. Pure, so it is unit-tested.</summary>
 public static class ActivityMapper
 {
     public const string MultisportName = "Multisport";
 
     public static Activity ToActivity(
-        ParsedActivity parsed, Guid userId, Guid rawFileId, DateTimeOffset now)
+        ParsedActivity parsed, Guid userId, ActivitySource source, DateTimeOffset now)
     {
         var sessions = parsed.Sessions;
         var single = sessions.Count == 1 ? sessions[0] : null;
@@ -18,7 +18,9 @@ public static class ActivityMapper
         {
             Id = Guid.NewGuid(),
             UserId = userId,
-            RawFileId = rawFileId,
+            Source = source.Kind,
+            RawFileId = source.RawFileId,
+            ExternalId = source.ExternalId,
             Sport = single?.Sport ?? MultisportName,
             SubSport = single?.SubSport,
             StartedAt = parsed.StartTime,

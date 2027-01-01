@@ -21,7 +21,7 @@ public class ActivityMapperTests
     {
         var parsed = new ParsedActivity(Start, [Session("Running", 1800, 150, 172, 5000)], []);
 
-        var activity = ActivityMapper.ToActivity(parsed, Guid.NewGuid(), Guid.NewGuid(), Now);
+        var activity = ActivityMapper.ToActivity(parsed, Guid.NewGuid(), ActivitySource.FitFile(Guid.NewGuid()), Now);
 
         activity.Sport.ShouldBe("Running");
         activity.StartedAt.ShouldBe(Start);
@@ -40,7 +40,7 @@ public class ActivityMapperTests
         var parsed = new ParsedActivity(Start,
             [Session("Cycling", 1800, 140, 165, 15000), Session("Running", 600, 160, 178, 2000)], []);
 
-        var activity = ActivityMapper.ToActivity(parsed, Guid.NewGuid(), Guid.NewGuid(), Now);
+        var activity = ActivityMapper.ToActivity(parsed, Guid.NewGuid(), ActivitySource.FitFile(Guid.NewGuid()), Now);
 
         activity.Sport.ShouldBe(ActivityMapper.MultisportName);
         activity.TimerSeconds.ShouldBe(2400);
@@ -54,7 +54,7 @@ public class ActivityMapperTests
     {
         var parsed = new ParsedActivity(Start, [Session("Training", 600, null, null, null)], []);
 
-        var activity = ActivityMapper.ToActivity(parsed, Guid.NewGuid(), Guid.NewGuid(), Now);
+        var activity = ActivityMapper.ToActivity(parsed, Guid.NewGuid(), ActivitySource.FitFile(Guid.NewGuid()), Now);
 
         activity.AverageHeartRate.ShouldBeNull();
         activity.MaxHeartRate.ShouldBeNull();
